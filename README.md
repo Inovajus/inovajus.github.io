@@ -6,9 +6,9 @@ Apresentação animada do curso **"Servidor + IA"** — Ações 1.2 e 1.3 da Fre
 - **Versão do instrutor (editável):** https://inovajus.github.io/editar.html
 - **Comparativo de LLMs:** https://inovajus.github.io/comparativo-llms.html
 - **MCP e API, sem jargão:** https://inovajus.github.io/mcp-vs-api.html
-- **Guia: instalar o Claude Code (Windows e Mac, para leigos):** https://inovajus.github.io/instalar-claude-code.html (fonte: `~/06-claude-toolkit/guia-instalar-claude-code/guia.html`, gerada por `publicar.py --site`; .docx em `Guia-Instalar-Claude-Code.docx`)
-- **Guia: Claude Code no Desktop (aba Code x terminal, para leigos):** https://inovajus.github.io/claude-code-no-desktop.html (fonte: `~/06-claude-toolkit/guia-claude-code-desktop/guia.html`, gerada por `publicar.py --site`; .docx em `Guia-Claude-Code-no-Desktop.docx`)
-- **Guia: os comandos / do Claude Code (122 comandos, com situação no Desktop):** https://inovajus.github.io/comandos-claude-code.html (fonte: `~/06-claude-toolkit/guia-comandos-claude-code/comandos.json` + `montar.py`, gerada por `publicar.py --site`; .docx em `Guia-Comandos-Claude-Code.docx`)
+- **Guia: instalar o Claude Code (Windows e Mac, para leigos):** https://inovajus.github.io/instalar-claude-code.html (fonte: `~/projetos/06-claude-toolkit/guia-instalar-claude-code/guia.html`, gerada por `publicar.py --site`; .docx em `Guia-Instalar-Claude-Code.docx`)
+- **Guia: Claude Code no Desktop (aba Code x terminal, para leigos):** https://inovajus.github.io/claude-code-no-desktop.html (fonte: `~/projetos/06-claude-toolkit/guia-claude-code-desktop/guia.html`, gerada por `publicar.py --site`; .docx em `Guia-Claude-Code-no-Desktop.docx`)
+- **Guia: os comandos / do Claude Code (122 comandos, com situação no Desktop):** https://inovajus.github.io/comandos-claude-code.html (fonte: `~/projetos/06-claude-toolkit/guia-comandos-claude-code/comandos.json` + `montar.py`, gerada por `publicar.py --site`; .docx em `Guia-Comandos-Claude-Code.docx`)
 - **Tutorial — ApoIA no Claude via MCP:** https://inovajus.github.io/tutorial-apoia-mcp.html
 - **Tutorial — ApoIA no ChatGPT via MCP:** https://inovajus.github.io/tutorial-apoia-chatgpt.html
 - **Tutorial — ApoIA no Antigravity via MCP:** https://inovajus.github.io/tutorial-apoia-antigravity.html
