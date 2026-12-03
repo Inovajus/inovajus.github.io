@@ -91,7 +91,7 @@ main section{padding:26px 0;border-bottom:1px solid var(--line)}
 <div class="wrap">
 <span class="selo">Minuta — ainda não testada no PJe</span>
 <h1 data-ed="titulo" style="margin-top:12px">Redistribuição da EF com prazo herdado</h1>
-<p data-ed="resumo">Quando um processo de execução fiscal suspenso (art. 40 da LEF) ou em arquivo provisório é redistribuído, o prazo que já corria passa a acompanhá-lo até a vara de destino, sem recomeçar e sem registrar um levantamento ou desarquivamento que juridicamente não houve.</p>
+<p data-ed="resumo">Quando um processo de execução fiscal suspenso (art. 40 da LEF) ou em arquivo provisório é redistribuído, o prazo que já corria passa a acompanhá-lo até a vara de destino, de qualquer competência, sem recomeçar e sem registrar um levantamento ou desarquivamento que juridicamente não houve.</p>
 <div class="tabs" role="tablist" aria-label="Cenários" id="tabs"></div>
 <div class="legenda" id="legenda" aria-live="polite"></div>
 <div class="ctl">
@@ -106,7 +106,7 @@ main section{padding:26px 0;border-bottom:1px solid var(--line)}
 <div class="pn"><h3>Movimentos lançados</h3><ul class="mov" id="mov"></ul></div>
 <div class="pn"><h3>Situação no processo</h3><div class="sit" id="sit"></div></div>
 </div>
-<p class="exemplo">Datas e varas são exemplos para ilustrar (Vara A e Vara B); nenhum número de processo é usado. Os nomes de tarefas e botões seguem a minuta; o texto dos botões pode mudar no PJe.</p>
+<p class="exemplo">Datas e varas são exemplos para ilustrar (Vara A de origem; destino Vara Cível, JEF ou outra); nenhum número de processo é usado. Os nomes de tarefas e botões seguem a minuta; o texto dos botões pode mudar no PJe.</p>
 </div>
 </header>
 
@@ -127,15 +127,15 @@ main section{padding:26px 0;border-bottom:1px solid var(--line)}
 <div class="c new"><h3>Controle da suspensão <code>EF_SOBREST</code></h3><p data-ed="m1">Na tarefa do art. 40 aparece a saída "Redistribuir mantendo o prazo". Ela guarda a data de término, põe a etiqueta e chama a redistribuição. Não lança 12066 e não retira a situação de suspenso.</p></div>
 <div class="c new"><h3>Arquivo provisório <code>EF_ARQ_SEM_BAIXA</code></h3><p data-ed="m2">Em "[EF] Arquivo sem baixa - Arquivados" surge a mesma saída. Não lança 893 e não retira a situação de arquivo provisório.</p></div>
 <div class="c new"><h3>Redistribuição <code>EF_RED</code></h3><p data-ed="m3">Repassa as quatro informações adiante. Nas cinco tarefas passa a existir "Voltar ao controle (não redistribuir)". Se a redistribuição for abandonada por uma saída antiga, a situação herdada é retirada.</p></div>
-<div class="c new"><h3>Execução fiscal da JF <code>EF_JF</code></h3><p data-ed="m4">Na "[EF] Triagem inicial" aparece o aviso com a vara de origem e as datas, e as saídas "Encaminhar ao controle da suspensão (prazo herdado)" e "Encaminhar ao arquivo provisório (prazo herdado)", só quando o prazo não venceu.</p></div>
-<div class="c nil"><h3>Triagem da redistribuição <code>CP_TRIAGRED</code></h3><p data-ed="m5">Não muda. Continua entregando o processo à vara de destino.</p></div>
+<div class="c nil"><h3>Execução fiscal da JF <code>EF_JF</code></h3><p data-ed="m4">Não muda. O controle no destino é aberto pela porta de entrada que a migração já usa, mesmo quando a vara de destino não é de execução fiscal.</p></div>
+<div class="c new"><h3>Triagem da redistribuição <code>CP_TRIAGRED</code></h3><p data-ed="m5">Roda na vara de destino, de qualquer competência (JEF, vara comum, CEJUSC, execução fiscal). Pergunta "Prazo herdado?" logo no início. Se sim, o processo para na tarefa nova "[CP] Redistribuição - Prazo herdado", com o aviso (vara de origem e datas) e as saídas "Encaminhar ao controle da suspensão (prazo herdado)" e "Encaminhar ao arquivo provisório (prazo herdado)", só com prazo não vencido, e "Seguir para a triagem da competência", que retira a situação herdada e segue o caminho de hoje. Sem prazo herdado, nada muda.</p></div>
 </div>
 </section>
 
 <section>
 <h2 data-ed="h-ord">Ordem de publicação</h2>
 <div class="ord">
-<div><b>1º</b> <code>EF_JF</code><p data-ed="o1">É quem recebe. Publicado primeiro, já está pronto para o aviso e as saídas novas, que só aparecem quando chega prazo herdado.</p></div>
+<div><b>1º</b> <code>CP_TRIAGRED</code><p data-ed="o1">É quem recebe, em qualquer competência. Publicada primeiro, já está pronta para a pergunta e a tarefa nova, que só agem quando chega prazo herdado.</p></div>
 <div><b>2º</b> <code>EF_RED</code><p data-ed="o2">É o caminho do meio. Também só age quando recebe as quatro informações.</p></div>
 <div><b>3º</b> <code>EF_SOBREST</code> e <code>EF_ARQ_SEM_BAIXA</code><p data-ed="o3">São quem envia. Só quando publicados a saída nova aparece para o servidor.</p></div>
 </div>
@@ -146,7 +146,7 @@ main section{padding:26px 0;border-bottom:1px solid var(--line)}
 <h2 data-ed="h-cad">O que precisa ser cadastrado antes</h2>
 <ol>
 <li data-ed="k1"><b>Parâmetro</b> <code>ef:red:avisoPrazoHerdado</code>: o texto do arquivo PARAMETRO-ef-red-avisoPrazoHerdado.txt, copiado inteiro, em uma linha. É longo; por isso fica em parâmetro.</li>
-<li data-ed="k2"><b>Rótulo</b> da variável <code>avisoPrazoHerdado</code>, tipo Aviso, na tarefa "[EF] Triagem inicial" do <code>EF_JF</code>, apontando para esse parâmetro. Sem isso, a tela mostra o nome da variável grudado.</li>
+<li data-ed="k2"><b>Rótulo</b> da variável <code>avisoPrazoHerdado</code>, tipo Aviso, na tarefa "[CP] Redistribuição - Prazo herdado" do <code>CP_TRIAGRED</code>, apontando para esse parâmetro. Sem isso, a tela mostra o nome da variável grudado.</li>
 <li data-ed="k3"><b>Etiqueta</b> "Redistribuição com prazo herdado", na grafia exata, se o PJe exigir cadastro prévio. É a marca que aparece na vara de origem no clique.</li>
 </ol>
 </section>
@@ -154,13 +154,13 @@ main section{padding:26px 0;border-bottom:1px solid var(--line)}
 <section>
 <h2 data-ed="h-hip">O que só o teste vai confirmar</h2>
 <ol>
-<li data-ed="t1">H1: o controle do destino mostra "Sobrestado até" ou "Arquivado até" com a data herdada?</li>
+<li data-ed="t1">H1: o controle no destino mostra "Sobrestado até" ou "Arquivado até" com a data herdada?</li>
 <li data-ed="t2">H2: o suspenso herdado vai sozinho ao arquivo no fim do prazo?</li>
-<li data-ed="t3">H3: o aviso imprime direito a data e o nome da vara?</li>
-<li data-ed="t4">H4: "Voltar ao controle" devolve o processo com a mesma data, em qualquer das tarefas?</li>
-<li data-ed="t5">H5: a triagem do destino aparece mesmo para a vara de destino?</li>
-<li data-ed="t6">H6: o clique na origem não trava em "Analisar pendência" por contar o próprio controle como outro fluxo em andamento?</li>
-<li data-ed="t7">H7: o aviso vazio (processo sem prazo herdado) não polui a triagem?</li>
+<li data-ed="t3">H3: o aviso imprime direito a data e o nome da vara, e o mapa das quatro informações aceita a data?</li>
+<li data-ed="t4">H4: "Voltar ao controle" devolve o processo com a mesma data, pela tarefa de audiência e pela "Redistribuir"?</li>
+<li data-ed="t5">H5: a tarefa "[CP] Redistribuição - Prazo herdado" aparece para a vara de destino em cada competência (execução fiscal, vara comum, JEF)? Ela usa a mesma raia do Nó de Desvio existente; se faltar localização, incluí-la.</li>
+<li data-ed="t6">H6: o clique na origem não trava em "Analisar pendência" por contar o próprio controle como fluxo paralelo?</li>
+<li data-ed="t7">H7: em vara não fiscal, as tarefas do controle da EF ("[EF] Sobrestados…", "[EF] Arquivo sem baixa…") aparecem para os servidores dessa vara? Se não, limitar a Fase 1 a destino fiscal.</li>
 </ol>
 <p class="mut" data-ed="t8">Se o clique na origem "não acontece nada": a cadeia automática reverteu inteira. Com a etiqueta presente e o processo numa tarefa da redistribuição, a cadeia passou.</p>
 </section>
@@ -168,10 +168,10 @@ main section{padding:26px 0;border-bottom:1px solid var(--line)}
 <section>
 <h2 data-ed="h-lim">Limitações</h2>
 <ul>
-<li data-ed="l1">Se o servidor escolher outra saída da triagem do destino, as quatro informações ficam no processo sem efeito algum; só a triagem e os encaminhamentos as leem. Se o processo voltar à triagem pela mesma instância, o aviso reaparece.</li>
+<li data-ed="l1">Se o servidor escolher "Seguir para a triagem da competência", as quatro informações são apagadas e a situação herdada é retirada. Se o processo voltar à triagem pela mesma instância, o aviso reaparece.</li>
 <li data-ed="l2">Desistência com prazo já vencido: "Voltar ao controle" devolve a data original; se já passou, o controle age na hora, como faria na origem (vai ao arquivo, ou reativa e intima sobre a prescrição).</li>
-<li data-ed="l3">A situação herdada é retirada quando o processo não vai ao controle (outra saída da triagem, prazo vencido, desistência por saída antiga). Falta confirmar com o PO que a autorização cobre essa escolha.</li>
-<li data-ed="l4">Destino que não é de execução fiscal não recebe o prazo. É o esperado.</li>
+<li data-ed="l3">A situação herdada é retirada quando o processo não vai ao controle ("Seguir para a triagem da competência", prazo vencido, desistência por saída antiga). Falta confirmar com o PO que a autorização cobre essa escolha.</li>
+<li data-ed="l4">Em vara não fiscal, o controle aberto no destino é sempre o da EF, porque só a EF tem controle de arquivo provisório. Enquanto estiver no controle, o processo pula a triagem inicial daquela competência; ao fim do prazo, segue pelo fluxo da EF.</li>
 <li data-ed="l5">Esta é uma minuta: nunca foi executada no PJe.</li>
 </ul>
 </section>
@@ -188,43 +188,44 @@ a:{nome:"Como é hoje",hoje:1,vals:["-","-","-","-"],mov:[
  [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["Reativar processo"],"","Hoje, a Vara A tem o processo suspenso desde 10/03/2026, com término em 10/03/2027. Para redistribuir, a única saída é encerrar o controle à mão.",0,"Suspenso (art. 40)",1],
  [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["!Reativar processo"],"","O servidor clica em \"Reativar processo\". O PJe lança 12066 (levantamento da suspensão) e retira a situação de suspenso, embora a suspensão não tenha acabado.",0,"Nenhuma",0],
  [1,"[EF] Redistribuição - Redistribuir",["!Incluir no fluxo de triagem da redistribuição"],"","O processo percorre a redistribuição e a triagem da redistribuição sem levar nenhuma informação do prazo.",0,"Nenhuma",0],
- [3,"[EF] Triagem inicial",["Análise de secretaria"],"","A Vara B recebe um processo comum: sem aviso, sem data, sem saída para o controle com prazo herdado.",0,"Nenhuma",0],
- [4,"Suspensão no destino (nova)",[],"Suspenso desde 03/12/2026, até 03/12/2027","Se a Vara B voltar a suspender, o prazo recomeça do zero: novo 276 em 03/12/2026 e novo término em 03/12/2027.",0,"Suspenso (prazo novo)",0],
+ [3,"Triagem inicial da competência",["Análise de secretaria"],"","A vara de destino recebe um processo comum: sem pergunta de prazo herdado, sem aviso, sem data, sem saída para o controle com prazo herdado.",0,"Nenhuma",0],
+ [4,"Suspensão no destino (nova)",[],"Suspenso desde 03/12/2026, até 03/12/2027","Se a vara de destino voltar a suspender, o prazo recomeça do zero: novo 276 em 03/12/2026 e novo término em 03/12/2027.",0,"Suspenso (prazo novo)",0],
  [5,"Fim do prazo",[],"Término em 03/12/2027","O processo só chegará ao fim do prazo quase nove meses depois do que a Vara A previa (10/03/2027). O prazo se perdeu no caminho.",0,"Suspenso (prazo novo)",0]]},
 b:{nome:"Suspenso, art. 40",vals:["suspenso","10/03/2027","10/03/2026","Vara A (origem)"],mov:[
  [0,"10/03/2026","276","Suspensão (art. 40 da LEF)",""],
  [1,"03/12/2026","12066","Levantamento da suspensão","no"],
- [7,"10/03/2027","12066","Fim da suspensão (agora verdadeiro), lançado pelo controle",""],
- [7,"10/03/2027","245","Arquivo provisório, lançado pelo controle",""]],
+ [6,"10/03/2027","12066","Fim da suspensão (agora verdadeiro), lançado pelo controle",""],
+ [6,"10/03/2027","245","Arquivo provisório, lançado pelo controle",""]],
  st:[
- [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["+Redistribuir mantendo o prazo","Reativar processo"],"","O processo está suspenso na Vara A desde 10/03/2026; o controle mostra término em 10/03/2027. Surge a saída nova.",0,"Suspenso (art. 40)",1],
+ [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["+Redistribuir mantendo o prazo","Reativar processo"],"","O processo está suspenso na Vara A desde 10/03/2026; o controle mostra término em 10/03/2027. Surge a saída nova. O destino de exemplo é uma Vara Cível (não fiscal).",0,"Suspenso (art. 40)",1],
  [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["!+Redistribuir mantendo o prazo","Reativar processo"],"","O servidor clica. O fluxo põe a etiqueta \"Redistribuição com prazo herdado\", não lança 12066, não retira a situação de suspenso e leva quatro informações adiante.",1,"Suspenso (art. 40)",1],
- [1,"[EF] Redistribuição - Redistribuir",["!Incluir no fluxo de triagem da redistribuição","+Voltar ao controle (não redistribuir)"],"","A redistribuição confere conclusão, audiência e perícia como sempre. Sem pendência, o servidor redistribui, e o EF_RED repassa as quatro informações.",1,"Suspenso (art. 40)",1],
- [2,"Passagem automática (CP_TRIAGRED)",[],"","A CP_TRIAGRED não muda: entrega o processo à vara de destino, com as quatro informações junto.",1,"Suspenso (art. 40)",1],
- [3,"[EF] Triagem inicial",["+Encaminhar ao controle da suspensão (prazo herdado)","+Encaminhar ao arquivo provisório (prazo herdado)","Análise de secretaria"],"Redistribuído da Vara A (origem) suspenso (art. 40 da LEF) desde 10/03/2026. A suspensão termina em 10/03/2027.","Na Vara B (03/12/2026), a triagem exibe o aviso e as saídas novas, porque o prazo ainda não venceu.",1,"Suspenso (art. 40)",1],
- [3,"[EF] Triagem inicial",["!+Encaminhar ao controle da suspensão (prazo herdado)","+Encaminhar ao arquivo provisório (prazo herdado)","Análise de secretaria"],"Redistribuído da Vara A (origem) suspenso (art. 40 da LEF) desde 10/03/2026. A suspensão termina em 10/03/2027.","O servidor da Vara B encaminha ao controle. O fluxo grava a mesma data de término e não lança novo 276.",1,"Suspenso (art. 40)",1],
- [4,"[EF] Sobrestados - Execução frustrada - Art. 40",[],"Sobrestado até 10/03/2027","O processo entra no controle da Vara B com a mesma data. As quatro informações já foram apagadas: cumpriram a função.",0,"Suspenso (art. 40)",1],
- [5,"Fim do prazo da suspensão",[],"Prazo encerrado em 10/03/2027","No fim do prazo o controle encerra a suspensão (12066, agora verdadeiro) e manda o processo sozinho ao arquivo provisório (245), como já faz hoje.",0,"Arquivo provisório",2]]},
+ [1,"[EF] Redistribuição - Redistribuir",["!Incluir no fluxo de triagem da redistribuição","+Voltar ao controle (não redistribuir)"],"","A redistribuição confere conclusão, audiência e perícia como sempre. Sem pendência, o servidor redistribui, e o EF_RED repassa as quatro informações à CP_TRIAGRED.",1,"Suspenso (art. 40)",1],
+ [2,"Decisão automática (CP_TRIAGRED): Prazo herdado?",[],"","A CP_TRIAGRED roda na vara de destino, qualquer que seja a competência. Ao receber as quatro informações, responde \"sim\" a \"Prazo herdado?\" e leva o processo à tarefa nova, antes do desvio por competência.",1,"Suspenso (art. 40)",1],
+ [3,"[CP] Redistribuição - Prazo herdado",["+Encaminhar ao controle da suspensão (prazo herdado)","+Seguir para a triagem da competência"],"Redistribuído da Vara A (origem) suspenso (art. 40 da LEF) desde 10/03/2026. A suspensão termina em 10/03/2027.","Na Vara Cível (03/12/2026), que não é de execução fiscal, a tarefa nova exibe o aviso e duas saídas: o encaminhamento ao controle da suspensão (o prazo ainda não venceu) e o caminho de hoje. A saída do arquivo provisório só aparece para processo que veio do arquivo.",1,"Suspenso (art. 40)",1],
+ [3,"[CP] Redistribuição - Prazo herdado",["!+Encaminhar ao controle da suspensão (prazo herdado)","+Seguir para a triagem da competência"],"Redistribuído da Vara A (origem) suspenso (art. 40 da LEF) desde 10/03/2026. A suspensão termina em 10/03/2027.","O servidor da Vara Cível encaminha ao controle. O fluxo grava a mesma data de término e não lança novo 276.",1,"Suspenso (art. 40)",1],
+ [4,"[EF] Sobrestados - Execução frustrada - Art. 40",[],"Sobrestado até 10/03/2027","O controle da EF é aberto na Vara Cível com a mesma data, mesmo ela não sendo fiscal. As quatro informações já foram apagadas: cumpriram a função.",0,"Suspenso (art. 40)",1],
+ [5,"Fim do prazo da suspensão",[],"Prazo encerrado em 10/03/2027","No fim do prazo o controle encerra a suspensão (12066, agora verdadeiro) e manda o processo sozinho ao arquivo provisório (245), como já faz hoje. Depois segue pelo fluxo da EF.",0,"Arquivo provisório",2]]},
 c:{nome:"Arquivo provisório",vals:["arquivo","15/05/2030","15/05/2025","Vara A (origem)"],mov:[
  [0,"15/05/2025","245","Arquivo provisório",""],
  [1,"03/12/2026","893","Desarquivamento","no"]],
  st:[
- [0,"[EF] Arquivo sem baixa - Arquivados",["+Redistribuir mantendo o prazo","Reativar processo"],"","O processo está no arquivo provisório da Vara A desde 15/05/2025, com término em 15/05/2030 (prazo padrão de 5 anos). Surge a saída nova.",0,"Arquivo provisório",2],
+ [0,"[EF] Arquivo sem baixa - Arquivados",["+Redistribuir mantendo o prazo","Reativar processo"],"","O processo está no arquivo provisório da Vara A desde 15/05/2025, com término em 15/05/2030 (prazo padrão de 5 anos). Surge a saída nova. O destino de exemplo é um JEF (não fiscal).",0,"Arquivo provisório",2],
  [0,"[EF] Arquivo sem baixa - Arquivados",["!+Redistribuir mantendo o prazo","Reativar processo"],"","O servidor clica. Não é lançado 893 (desarquivamento) nem retirada a situação de arquivo provisório. A data sai com o processo.",1,"Arquivo provisório",2],
  [1,"[EF] Redistribuição - Redistribuir",["!Incluir no fluxo de triagem da redistribuição","+Voltar ao controle (não redistribuir)"],"","O EF_RED confere as pendências como sempre e repassa as quatro informações.",1,"Arquivo provisório",2],
- [2,"Passagem automática (CP_TRIAGRED)",[],"","A CP_TRIAGRED não muda e entrega o processo à Vara B.",1,"Arquivo provisório",2],
- [3,"[EF] Triagem inicial",["+Encaminhar ao controle da suspensão (prazo herdado)","+Encaminhar ao arquivo provisório (prazo herdado)","Análise de secretaria"],"Redistribuído da Vara A (origem) no arquivo provisório desde 15/05/2025. O arquivo provisório termina em 15/05/2030.","A Vara B vê o aviso com o texto próprio do arquivo provisório.",1,"Arquivo provisório",2],
- [3,"[EF] Triagem inicial",["+Encaminhar ao controle da suspensão (prazo herdado)","!+Encaminhar ao arquivo provisório (prazo herdado)","Análise de secretaria"],"Redistribuído da Vara A (origem) no arquivo provisório desde 15/05/2025. O arquivo provisório termina em 15/05/2030.","O servidor encaminha ao arquivo provisório. Não é lançado novo 245.",1,"Arquivo provisório",2],
- [4,"[EF] Arquivo sem baixa - Arquivados",[],"Arquivado até 15/05/2030","O processo está no controle da Vara B com a mesma data de término.",0,"Arquivo provisório",2]]},
+ [2,"Decisão automática (CP_TRIAGRED): Prazo herdado?",[],"","A CP_TRIAGRED do JEF pergunta \"Prazo herdado?\". Há prazo herdado, e o processo para na tarefa nova.",1,"Arquivo provisório",2],
+ [3,"[CP] Redistribuição - Prazo herdado",["+Encaminhar ao arquivo provisório (prazo herdado)","+Seguir para a triagem da competência"],"Redistribuído da Vara A (origem) no arquivo provisório desde 15/05/2025. O arquivo provisório termina em 15/05/2030.","O JEF vê o aviso com o texto próprio do arquivo provisório e duas saídas: o encaminhamento ao arquivo provisório (o prazo ainda não venceu) e o caminho de hoje.",1,"Arquivo provisório",2],
+ [3,"[CP] Redistribuição - Prazo herdado",["!+Encaminhar ao arquivo provisório (prazo herdado)","+Seguir para a triagem da competência"],"Redistribuído da Vara A (origem) no arquivo provisório desde 15/05/2025. O arquivo provisório termina em 15/05/2030.","O servidor do JEF encaminha ao arquivo provisório. Não é lançado novo 245.",1,"Arquivo provisório",2],
+ [4,"[EF] Arquivo sem baixa - Arquivados",[],"Arquivado até 15/05/2030","O processo está no controle da EF aberto no JEF, com a mesma data de término.",0,"Arquivo provisório",2]]},
 d:{nome:"Prazo vencido ao chegar",vals:["suspenso","02/12/2026","02/12/2025","Vara A (origem)"],mov:[
  [0,"02/12/2025","276","Suspensão (art. 40 da LEF)",""],
  [1,"03/12/2026","12066","Levantamento da suspensão","no"]],
  st:[
- [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["+Redistribuir mantendo o prazo","Reativar processo"],"","Exemplo: suspenso desde 02/12/2025, com término em 02/12/2026. Na Vara A o servidor escolhe redistribuir.",0,"Suspenso (art. 40)",1],
+ [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["+Redistribuir mantendo o prazo","Reativar processo"],"","Exemplo: suspenso desde 02/12/2025, com término em 02/12/2026. Na Vara A o servidor escolhe redistribuir. O destino de exemplo é uma Vara Cível (não fiscal).",0,"Suspenso (art. 40)",1],
  [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["!+Redistribuir mantendo o prazo","Reativar processo"],"","Clique igual ao dos outros casos: as quatro informações saem com o processo.",1,"Suspenso (art. 40)",1],
- [1,"[EF] Redistribuição - Redistribuir",["!Incluir no fluxo de triagem da redistribuição","+Voltar ao controle (não redistribuir)"],"","A redistribuição e a CP_TRIAGRED seguem como de costume.",1,"Suspenso (art. 40)",1],
- [3,"[EF] Triagem inicial",["Análise de secretaria"],"Prazo vencido em 02/12/2026: encaminhar à análise da secretaria.","O processo chega em 03/12/2026, quando o término (02/12/2026) já passou. O aviso diz isso e as saídas novas não aparecem.",1,"Suspenso (art. 40)",1],
- [3,"[EF] Triagem inicial",["!Análise de secretaria"],"Prazo vencido em 02/12/2026: encaminhar à análise da secretaria.","O servidor segue por \"Análise de secretaria\". A situação de suspenso é retirada, pois o processo não vai ao controle.",0,"Nenhuma (retirada)",0]]},
+ [1,"[EF] Redistribuição - Redistribuir",["!Incluir no fluxo de triagem da redistribuição","+Voltar ao controle (não redistribuir)"],"","A redistribuição segue como de costume e entrega o processo à CP_TRIAGRED da Vara Cível.",1,"Suspenso (art. 40)",1],
+ [2,"Decisão automática (CP_TRIAGRED): Prazo herdado?",[],"","A CP_TRIAGRED da Vara Cível pergunta \"Prazo herdado?\". Há prazo herdado, e o processo para na tarefa nova antes do desvio por competência.",1,"Suspenso (art. 40)",1],
+ [3,"[CP] Redistribuição - Prazo herdado",["+Seguir para a triagem da competência"],"Prazo vencido em 02/12/2026: seguir para a triagem da competência.","O processo chega à Vara Cível em 03/12/2026, quando o término (02/12/2026) já passou. O aviso diz isso e só aparece \"Seguir para a triagem da competência\"; as saídas de encaminhamento ao controle não aparecem.",1,"Suspenso (art. 40)",1],
+ [3,"[CP] Redistribuição - Prazo herdado",["!+Seguir para a triagem da competência"],"Prazo vencido em 02/12/2026: seguir para a triagem da competência.","O servidor da Vara Cível segue para a triagem da competência. A situação de suspenso é retirada, pois o processo não vai ao controle.",0,"Nenhuma (retirada)",0]]},
 e:{nome:"Desistência",vals:["suspenso","10/03/2027","10/03/2026","Vara A (origem)"],mov:[
  [0,"10/03/2026","276","Suspensão (art. 40 da LEF)",""],
  [1,"03/12/2026","12066","Levantamento da suspensão","no"]],
@@ -235,9 +236,9 @@ e:{nome:"Desistência",vals:["suspenso","10/03/2027","10/03/2026","Vara A (orige
  [1,"[EF] Redistribuição - Analisar audiência",["Análise da secretaria","!+Voltar ao controle (não redistribuir)"],"","O servidor clica em \"Voltar ao controle (não redistribuir)\". Essa saída existe nas cinco tarefas da redistribuição.",1,"Suspenso (art. 40)",1],
  [0,"[EF] Sobrestados - Execução frustrada - Art. 40",[],"Sobrestado até 10/03/2027","O processo volta ao controle da Vara A, com a mesma data. Sem movimento novo e sem passar pela triagem; as quatro informações são apagadas.",0,"Suspenso (art. 40)",1]]}
 };
-const ROT=["Vara A (origem)","EF_RED","CP_TRIAGRED","Vara B (destino)","Controle no destino","Fim do prazo"];
-const SUB=["controle","redistribuição","entrega","Triagem inicial","prazo herdado","segue ao arquivo"];
-const ROTC=["Vara de origem","Fluxo EF_RED","Fluxo CP_TRIAGRED","Vara de destino","Controle","Fim do prazo"];
+const ROT=["Vara A (origem)","EF_RED","CP_TRIAGRED","Vara de destino","Controle no destino","Fim do prazo"];
+const SUB=["controle","redistribuição","pergunta: prazo herdado?","qualquer competência","prazo herdado","segue ao arquivo"];
+const ROTC=["Vara de origem","Fluxo EF_RED","Fluxo CP_TRIAGRED","Vara de destino (qualquer competência)","Controle","Fim do prazo"];
 const INF=["Situação","Data de término","Desde quando","Vara de origem"];
 const SIT=["Nenhuma","Situação"];
 const KEY="ef-red-simulacao-v1";
