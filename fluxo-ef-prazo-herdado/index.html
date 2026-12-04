@@ -107,7 +107,7 @@ main section{padding:26px 0;border-bottom:1px solid var(--line)}
 <div class="pn"><h3>Movimentos lançados</h3><ul class="mov" id="mov"></ul></div>
 <div class="pn"><h3>Situação no processo</h3><div class="sit" id="sit"></div></div>
 </div>
-<p class="exemplo">Datas e varas são exemplos para ilustrar (Vara de Execução Fiscal A de origem; destino Vara de Execução Fiscal B); nenhum número de processo é usado. Os nomes de tarefas e botões seguem a minuta; o texto dos botões pode mudar no PJe.</p>
+<p class="exemplo">Datas e varas são exemplos para ilustrar (nos cenários (a) a (e), Vara de Execução Fiscal A de origem e destino Vara de Execução Fiscal B; no cenário (f), 22ª Vara de origem e 34ª Vara de destino); nenhum número de processo é usado. Os nomes de tarefas e botões seguem a minuta; o texto dos botões pode mudar no PJe.</p>
 </div>
 </header>
 
@@ -238,9 +238,23 @@ e:{nome:"Outro motivo",vals:["suspenso","10/03/2027","10/03/2026","Vara de Execu
  [1,"[EF] Redistribuição - Redistribuir",["~Motivo da redistribuição|Erro material","!Incluir no fluxo de triagem da redistribuição"],"Para manter o prazo herdado, use o motivo Alteração da competência do órgão.","O aviso lembra qual motivo mantém o prazo, mas o servidor escolhe \"Erro material\" e clica em \"Incluir no fluxo de triagem da redistribuição\".",1,"Suspenso (art. 40)",1],
  [1,"Decisão automática (EF_RED): Prazo herdado e motivo Alteração da competência do órgão?",[],"","O EF_RED lê o motivo gravado: há prazo herdado, mas o motivo é \"Erro material\", e não \"Alteração da competência do órgão\". A resposta é \"não\": o EF_PRAZOHERD não é chamado e a situação de suspenso é retirada.",0,"Nenhuma (retirada)",0],
  [3,"Triagem da redistribuição (CP_TRIAGRED)",[],"","Pela CP_TRIAGRED, como hoje, o processo segue para a triagem da Vara de Execução Fiscal B, sem prazo herdado e sem passar pelo EF_PRAZOHERD.",0,"Nenhuma",0],
- [3,"[EF] Triagem inicial",["Análise de secretaria"],"","O processo chega à \"[EF] Triagem inicial\" da Vara de Execução Fiscal B como um processo comum: sem tarefa do prazo herdado, sem situação de suspenso e sem 12066 lançado.",0,"Nenhuma",0]]}
+ [3,"[EF] Triagem inicial",["Análise de secretaria"],"","O processo chega à \"[EF] Triagem inicial\" da Vara de Execução Fiscal B como um processo comum: sem tarefa do prazo herdado, sem situação de suspenso e sem 12066 lançado.",0,"Nenhuma",0]]},
+f:{nome:"Lote para a 34ª Vara",vals:["suspenso","10/03/2027","10/03/2026","22ª Vara Federal"],mov:[
+ [0,"10/03/2026","276","Suspensão (art. 40 da LEF)",""],
+ [1,"04/12/2026","12066","Levantamento da suspensão","no"],
+ [5,"04/12/2026","36","Redistribuição para a 34ª Vara Federal (motivo: Alteração da competência do órgão), lançada sem tela",""]],
+ st:[
+ [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["+Redistribuir em lote mantendo o prazo","Redistribuir mantendo o prazo","Reativar processo"],"","Na 22ª Vara Federal, o servidor seleciona vários processos suspensos desde 10/03/2026 (término em 10/03/2027). A saída nova \"Redistribuir em lote mantendo o prazo\" só aparece para as varas de origem do parâmetro (16ª, 18ª, 22ª a 25ª e 27ª), e cada lote leva até 300 processos.",0,"Suspenso (art. 40)",1],
+ [0,"[EF] Sobrestados - Execução frustrada - Art. 40",["!+Redistribuir em lote mantendo o prazo","Redistribuir mantendo o prazo","Reativar processo"],"","Um clique só. Para cada processo marcado, o fluxo leva as quatro informações, marca que veio do lote e não lança 12066. Na tela, um deles (exemplo: o que tem audiência designada) será o destaque deste cenário.",1,"Suspenso (art. 40)",1],
+ [1,"Verificações de pendência (EF_RED)",[],"","O EF_RED confere conclusão aberta, audiência e perícia de cada processo do lote. Nenhuma tela aparece para o servidor.",1,"Suspenso (art. 40)",1],
+ [1,"[EF] Redistribuição - Analisar audiência",[],"Há audiência designada neste processo.","Um dos processos tem audiência designada e cai, sozinho, na análise individual (\"[EF] Redistribuição - Analisar audiência\"), como no caminho de hoje. Os demais seguem no lote.",1,"Suspenso (art. 40)",1],
+ [1,"Decisão automática (EF_RED): Redistribuição em lote?",[],"","Para os processos sem pendência, a resposta é \"sim\": o processo veio da saída de lote.",1,"Suspenso (art. 40)",1],
+ [1,"Redistribuir em lote para a vara de destino",[],"","Sem tela: o EF_RED redistribui para a 34ª Vara Federal com o motivo fixo \"Alteração da competência do órgão\" e lança o movimento 36. Em seguida chama o EF_PRAZOHERD, no mesmo ponto em que o caminho individual chama depois da tela.",1,"Suspenso (art. 40)",1],
+ [2,"[EF] Redistribuição - Prazo herdado",["+Encaminhar ao controle da suspensão (prazo herdado)","+Seguir para a triagem inicial"],"Redistribuído da 22ª Vara Federal suspenso (art. 40 da LEF) desde 10/03/2026. A suspensão termina em 10/03/2027.","Na 34ª Vara Federal (04/12/2026), os demais processos chegam à tarefa \"[EF] Redistribuição - Prazo herdado\", agora com movimentação em lote: o servidor marca todos de uma vez.",1,"Suspenso (art. 40)",1],
+ [2,"[EF] Redistribuição - Prazo herdado",["!+Encaminhar ao controle da suspensão (prazo herdado)","+Seguir para a triagem inicial"],"Redistribuído da 22ª Vara Federal suspenso (art. 40 da LEF) desde 10/03/2026. A suspensão termina em 10/03/2027.","O servidor encaminha todos ao controle com um clique. O fluxo grava a mesma data de término em cada processo e não lança novo 276.",1,"Suspenso (art. 40)",1],
+ [4,"[EF] Sobrestados - Execução frustrada - Art. 40",[],"Sobrestado até 10/03/2027","Todos os processos do lote ficam no controle da 34ª Vara Federal com as mesmas datas (término em 10/03/2027). O processo com audiência segue pela análise individual e, ao ser redistribuído, também sai com o prazo herdado.",0,"Suspenso (art. 40)",1]]}
 };
-const ROT=["Vara de Execução Fiscal A","EF_RED","EF_PRAZOHERD","CP_TRIAGRED","Controle no destino","Fim do prazo"];
+const ROT=["Vara de origem","EF_RED","EF_PRAZOHERD","CP_TRIAGRED","Controle no destino","Fim do prazo"];
 const SUB=["origem: controle","redistribuição","decisão e aviso","triagem (como hoje)","prazo herdado","segue ao arquivo"];
 const ROTC=["Vara de origem","Fluxo EF_RED","Fluxo EF_PRAZOHERD","Fluxo CP_TRIAGRED","Controle","Fim do prazo"];
 const INF=["Situação","Data de término","Desde quando","Vara de origem"];
